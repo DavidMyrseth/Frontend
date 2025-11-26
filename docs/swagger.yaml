@@ -1,0 +1,161 @@
+openapi: 3.0.2
+info:
+  title: Games-api
+  version: 1.0.0
+  description: Simple games API
+
+paths:
+
+  /games:
+    get:
+      tags:
+        - games
+      summary: Get a list of all games
+      description: Returns a list of all games in API
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Game'
+              examples:
+                List of games:
+                  value:
+                    - id: 1
+                      name: Witcher 3
+                      price: 29.99
+                    - id: 2
+                      name: Cyberpunk 2077
+                      price: 59.99
+
+    post:
+      tags:
+        - new-game
+      summary: Creates a game
+      description: Creates a new game
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewGame'
+      responses:
+        '201':
+          description: Game successfully created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Game'
+        '400':
+          description: One or all parameters are missing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/error'
+              examples:
+                error:
+                  value:
+                    error: One or all params are missing
+
+  /games/{id}:
+    get:
+      tags:
+        - details
+      summary: Get full details of a game
+      description: Returns full details of a given id game
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Game'
+              examples:
+                Example:
+                  value:
+                    id: 1
+                    name: Witcher 3
+                    price: 29.99
+        '404':
+          description: Game not found in the list of games
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/error'
+              examples:
+                Game not found:
+                  value:
+                    error: Game not found
+
+    delete:
+      tags:
+        - delete-game
+      summary: Deletes a game
+      description: Deletes a game by its ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Game successfully deleted
+        '404':
+          description: Game not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/error'
+              examples:
+                game not found:
+                  value:
+                    error: Game not found
+
+components:
+  schemas:
+
+    Game:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        price:
+          type: number
+          format: float
+      example:
+        id: 1
+        name: Witcher 3
+        price: 29.99
+
+    NewGame:
+      type: object
+      required:
+        - name
+        - price
+      properties:
+        name:
+          type: string
+        price:
+          type: number
+          format: float
+      example:
+        name: Tetris
+        price: 0.99
+
+    error:
+      type: object
+      properties:
+        error:
+          type: string
+      example:
+        error: Error message.
